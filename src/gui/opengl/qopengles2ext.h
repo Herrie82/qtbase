@@ -19,6 +19,8 @@ extern "C" {
  * If any other extensions using these types are defined,
  * the typedefs must move out of this block and be shared.
  */
+#include <KHR/khrplatform.h>
+
 typedef khronos_int64_t GLint64;
 typedef khronos_uint64_t GLuint64;
 typedef struct __GLsync *GLsync;
