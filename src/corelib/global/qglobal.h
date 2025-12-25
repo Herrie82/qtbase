@@ -43,6 +43,7 @@
 
 #ifdef __cplusplus
 #  include <type_traits>
+#  include <limits>
 #  include <cstddef>
 #  include <utility>
 #endif
