@@ -251,7 +251,12 @@ static void load_glyph_image_to_texture(QOpenGLContext *ctx,
 #else
         const GLenum format = GL_ALPHA;
 #endif
-        funcs->glTexSubImage2D(GL_TEXTURE_2D, 0, tx, ty, imgWidth, imgHeight, format, GL_UNSIGNED_BYTE, img.constBits());
+        #if defined(Q_OS_WEBOS)
+            for (int i = 0; i < imgHeight; ++i)
+            funcs->glTexSubImage2D(GL_TEXTURE_2D, 0, tx, ty+i, imgWidth, 1, format, GL_UNSIGNED_BYTE, img.constScanLine(i));
+        #else
+            funcs->glTexSubImage2D(GL_TEXTURE_2D, 0, tx, ty, imgWidth, imgHeight, format, GL_UNSIGNED_BYTE, img.constBits());
+        #endif
     }
 }
 
