@@ -2594,6 +2594,16 @@ QStringList QCoreApplication::libraryPaths()
                 app_libpaths->append(installPathPlugins);
         }
 
+        #ifdef Q_OS_WEBOS
+        installPathPlugins = "/media/cryptofs/apps/usr/palm/applications/com.nizovn.qt5qpaplugins/plugins";
+        if (QFile::exists(installPathPlugins)) {
+            // Make sure we convert from backslashes to slashes.
+            installPathPlugins = QDir(installPathPlugins).canonicalPath();
+            if (!app_libpaths->contains(installPathPlugins))
+                app_libpaths->append(installPathPlugins);
+        }
+        #endif // Q_OS_WEBOS
+
         // If QCoreApplication is not yet instantiated,
         // make sure we add the application path when we construct the QCoreApplication
         if (self) self->d_func()->appendApplicationPathToLibraryPaths();
