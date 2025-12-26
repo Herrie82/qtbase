@@ -56,6 +56,11 @@
 
 #ifndef QT_NO_STANDARDPATHS
 
+#ifdef Q_OS_WEBOS
+    #define WEBOS_APPDATA_PATH "/media/internal/appdata/com.nizovn.qt5"
+    #define WEBOS_HOME_PATH "/media/internal"
+    #endif // Q_OS_WEBOS
+
 QT_BEGIN_NAMESPACE
 
 static void appendOrganizationAndApp(QString &path)
@@ -212,10 +217,16 @@ QString QStandardPaths::writableLocation(StandardLocation type)
     {
         // http://standards.freedesktop.org/basedir-spec/basedir-spec-0.6.html
         QString xdgCacheHome = QFile::decodeName(qgetenv("XDG_CACHE_HOME"));
+        #ifdef Q_OS_WEBOS
+            QString homePath = QLatin1String(WEBOS_APPDATA_PATH);
+        #else
+            QString homePath = QDir::homePath();
+        #endif // Q_OS_WEBOS
+
         if (isTestModeEnabled())
-            xdgCacheHome = QDir::homePath() + QLatin1String("/.qttest/cache");
+            xdgCacheHome = homePath + QLatin1String("/.qttest/cache");
         if (xdgCacheHome.isEmpty())
-            xdgCacheHome = QDir::homePath() + QLatin1String("/.cache");
+            xdgCacheHome = homePath + QLatin1String("/.cache");
         if (type == QStandardPaths::CacheLocation)
             appendOrganizationAndApp(xdgCacheHome);
         return xdgCacheHome;
@@ -225,10 +236,15 @@ QString QStandardPaths::writableLocation(StandardLocation type)
     case GenericDataLocation:
     {
         QString xdgDataHome = QFile::decodeName(qgetenv("XDG_DATA_HOME"));
+        #ifdef Q_OS_WEBOS
+            QString homePath = QLatin1String(WEBOS_APPDATA_PATH);
+        #else
+            QString homePath = QDir::homePath();
+        #endif // Q_OS_WEBOS
         if (isTestModeEnabled())
-            xdgDataHome = QDir::homePath() + QLatin1String("/.qttest/share");
+            xdgDataHome = homePath + QLatin1String("/.qttest/share");
         if (xdgDataHome.isEmpty())
-            xdgDataHome = QDir::homePath() + QLatin1String("/.local/share");
+            xdgDataHome = homePath + QLatin1String("/.local/share");
         if (type == AppDataLocation || type == AppLocalDataLocation)
             appendOrganizationAndApp(xdgDataHome);
         return xdgDataHome;
@@ -239,10 +255,15 @@ QString QStandardPaths::writableLocation(StandardLocation type)
     {
         // http://standards.freedesktop.org/basedir-spec/latest/
         QString xdgConfigHome = QFile::decodeName(qgetenv("XDG_CONFIG_HOME"));
+        #ifdef Q_OS_WEBOS
+                QString homePath = QLatin1String(WEBOS_APPDATA_PATH);
+        #else
+                QString homePath = QDir::homePath();
+        #endif // Q_OS_WEBOS
         if (isTestModeEnabled())
-            xdgConfigHome = QDir::homePath() + QLatin1String("/.qttest/config");
+            xdgConfigHome = homePath + QLatin1String("/.qttest/config");
         if (xdgConfigHome.isEmpty())
-            xdgConfigHome = QDir::homePath() + QLatin1String("/.config");
+            xdgConfigHome = homePath + QLatin1String("/.config");
         if (type == AppConfigLocation)
             appendOrganizationAndApp(xdgConfigHome);
         return xdgConfigHome;
@@ -276,8 +297,13 @@ QString QStandardPaths::writableLocation(StandardLocation type)
 #if QT_CONFIG(regularexpression)
     // http://www.freedesktop.org/wiki/Software/xdg-user-dirs
     QString xdgConfigHome = QFile::decodeName(qgetenv("XDG_CONFIG_HOME"));
+    #ifdef Q_OS_WEBOS
+        QString homePath = QLatin1String(WEBOS_APPDATA_PATH);
+    #else
+        QString homePath = QDir::homePath();
+    #endif // Q_OS_WEBOS
     if (xdgConfigHome.isEmpty())
-        xdgConfigHome = QDir::homePath() + QLatin1String("/.config");
+        xdgConfigHome = homePath + QLatin1String("/.config");
     QFile file(xdgConfigHome + QLatin1String("/user-dirs.dirs"));
     const QLatin1String key = xdg_key_name(type);
     if (!key.isEmpty() && !isTestModeEnabled() && file.open(QIODevice::ReadOnly)) {
@@ -312,27 +338,50 @@ QString QStandardPaths::writableLocation(StandardLocation type)
     switch (type) {
     case DesktopLocation:
         path = QDir::homePath() + QLatin1String("/Desktop");
+        #ifdef Q_OS_WEBOS
+            path = QLatin1String(WEBOS_HOME_PATH);
+        #endif // Q_OS_WEBOS
         break;
     case DocumentsLocation:
         path = QDir::homePath() + QLatin1String("/Documents");
-       break;
+        #ifdef Q_OS_WEBOS
+            path = QLatin1String(WEBOS_HOME_PATH);
+        #endif // Q_OS_WEBOS
+        break;
     case PicturesLocation:
         path = QDir::homePath() + QLatin1String("/Pictures");
+        #ifdef Q_OS_WEBOS
+                path = QLatin1String(WEBOS_HOME_PATH);
+        #endif // Q_OS_WEBOS
         break;
 
     case FontsLocation:
+        #ifdef Q_OS_WEBOS
+            dirs = xdgDataDirs();
+            for (int i = 0; i < dirs.count(); ++i)
+            dirs[i].append(QLatin1String("/fonts"));
+        #endif // Q_OS_WEBOS
         path = writableLocation(GenericDataLocation) + QLatin1String("/fonts");
         break;
 
     case MusicLocation:
         path = QDir::homePath() + QLatin1String("/Music");
+        #ifdef Q_OS_WEBOS
+                path = QLatin1String(WEBOS_HOME_PATH);
+        #endif // Q_OS_WEBOS
         break;
 
     case MoviesLocation:
         path = QDir::homePath() + QLatin1String("/Videos");
+        #ifdef Q_OS_WEBOS
+                path = QLatin1String(WEBOS_HOME_PATH);
+        #endif // Q_OS_WEBOS
         break;
     case DownloadLocation:
         path = QDir::homePath() + QLatin1String("/Downloads");
+        #ifdef Q_OS_WEBOS
+                path = QLatin1String(WEBOS_HOME_PATH);
+        #endif // Q_OS_WEBOS
         break;
     case ApplicationsLocation:
         path = writableLocation(GenericDataLocation) + QLatin1String("/applications");
